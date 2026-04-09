@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inventory System</title>
+</head>
+<body>
+
+<h2>Add Product</h2>
+<input id="name" placeholder="Name">
+<input id="qty" placeholder="Quantity">
+<input id="man" placeholder="Manufacturer">
+<button onclick="addProduct()">Add</button>
+
+<h2>Products</h2>
+<button onclick="getProducts()">Load Products</button>
+
+<ul id="list"></ul>
+
+<script>
+const API = "http://localhost:2100";
+
+// ADD
+async function addProduct() {
+    const nameVal = document.getElementById("name").value;
+    const qtyVal = document.getElementById("qty").value;
+    const manVal = document.getElementById("man").value;
+
+    await fetch(`${API}/products/add`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            name: nameVal,
+            quantity: qtyVal,
+            manufacturer: manVal
+        })
+    });
+
+    alert("Added!");
+}
+
+// GET
+async function getProducts() {
+    const res = await fetch(`${API}/products`);
+    const data = await res.json();
+
+    list.innerHTML = data.map(p => `
+        <li>
+            ${p.name || "No Name"} - ${p.quantity || 0} - ${p.manufacturer || "No Manufacturer"}
+            <button onclick="deleteProduct('${p._id}')">Delete</button>
+            <button onclick="updateProduct('${p._id}')">Update</button>
+        </li>
+    `).join("");
+}
+
+// DELETE
+async function deleteProduct(id) {
+    console.log("Deleting ID:", id); // DEBUG
+
+    const res = await fetch(`${API}/products/delete/${id}`, {
+        method: "DELETE"
+    });
+
+    const data = await res.json();
+    console.log(data);
+
+    getProducts();
+}
+
+// UPDATE
+async function updateProduct(id) {
+    const newQty = prompt("Enter new quantity:");
+    await fetch(`${API}/products/update/${id}`, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ quantity: newQty })
+    });
+    getProducts();
+}
+</script>
+
+</body>
+</html>
